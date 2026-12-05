@@ -6,3 +6,10 @@ class ModelAlias(IntEnum):
 
     FAST = 1
     SMART = 2
+
+
+class ProviderStatus(IntEnum):
+    """Health of a provider for a team, stored as SMALLINT. Never renumber existing values."""
+
+    HEALTHY = 1
+    BROKEN = 2

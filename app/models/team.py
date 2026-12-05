@@ -22,6 +22,9 @@ class Team(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
     token_per_minute: Mapped[int] = mapped_column(Integer, nullable=False)
 
     users = relationship("User", back_populates="team")
+    team_providers = relationship(
+        "TeamProvider", back_populates="team", cascade="all, delete-orphan", passive_deletes=True
+    )
 
     __table_args__ = (
         CheckConstraint("budget >= 0", name="budget_non_negative"),

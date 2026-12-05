@@ -1,7 +1,7 @@
 import os
 
 from sqlalchemy import CheckConstraint, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.enums import ModelAlias
 from app.extensions import db
@@ -23,6 +23,10 @@ class Provider(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
 
     # Name of the environment variable holding the API key (the key itself is never stored).
     api_key_name: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    team_providers = relationship(
+        "TeamProvider", back_populates="provider", cascade="all, delete-orphan", passive_deletes=True
+    )
 
     __table_args__ = (
         CheckConstraint(f"api_key_name ~ '{API_KEY_NAME_PATTERN}'", name="api_key_name_format"),
