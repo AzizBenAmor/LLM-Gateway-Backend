@@ -72,6 +72,15 @@ def run_migrations_offline():
         context.run_migrations()
 
 
+def render_item(type_, obj, autogen_context):
+    """Render custom column types as their plain SQL type in migrations."""
+    from app.models.types import IntEnumType
+
+    if type_ == "type" and isinstance(obj, IntEnumType):
+        return "sa.SmallInteger()"
+    return False
+
+
 def run_migrations_online():
     """Run migrations in 'online' mode.
 
@@ -91,6 +100,8 @@ def run_migrations_online():
                 logger.info('No changes in schema detected.')
 
     conf_args = current_app.extensions['migrate'].configure_args
+    if conf_args.get("render_item") is None:
+        conf_args["render_item"] = render_item
     if conf_args.get("process_revision_directives") is None:
         conf_args["process_revision_directives"] = process_revision_directives
 
