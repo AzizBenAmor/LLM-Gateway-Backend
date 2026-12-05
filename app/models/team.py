@@ -1,5 +1,5 @@
 from sqlalchemy import CheckConstraint, Integer, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
 from app.models.base import TimestampMixin, UUIDPrimaryKeyMixin
@@ -20,6 +20,8 @@ class Team(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
 
     # Maximum number of tokens the team may use per minute.
     token_per_minute: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    users = relationship("User", back_populates="team")
 
     __table_args__ = (
         CheckConstraint("budget >= 0", name="budget_non_negative"),
