@@ -1,3 +1,6 @@
+import redis
+from flask import Flask, current_app
+from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import MetaData
@@ -19,3 +22,12 @@ class Base(DeclarativeBase):
 
 db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
+jwt = JWTManager()
+
+
+def init_redis(app: Flask) -> None:
+    app.extensions["redis"] = redis.Redis.from_url(app.config["REDIS_URL"], decode_responses=True)
+
+
+def get_redis() -> redis.Redis:
+    return current_app.extensions["redis"]

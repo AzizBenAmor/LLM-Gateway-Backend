@@ -1,8 +1,11 @@
 import os
+from datetime import timedelta
 
 from dotenv import load_dotenv
 
 load_dotenv()
+
+DEV_JWT_SECRET_KEY = "dev-only-jwt-secret-change-me-in-production"
 
 
 def _sqlalchemy_url(url: str) -> str:
@@ -26,3 +29,13 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+
+    # JWT: short-lived access tokens, longer refresh tokens, sent as
+    # "Authorization: Bearer <token>". Revoked tokens are kept in Redis.
+    # The fallback is for local development only; create_app refuses it outside debug.
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", DEV_JWT_SECRET_KEY)
+    JWT_TOKEN_LOCATION = ["headers"]
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(
+        minutes=int(os.getenv("JWT_ACCESS_TOKEN_MINUTES", "15"))
+    )
+    JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=int(os.getenv("JWT_REFRESH_TOKEN_DAYS", "30")))
