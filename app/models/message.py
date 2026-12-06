@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import CheckConstraint, ForeignKey, Integer, Text, Uuid, text
+from sqlalchemy import CheckConstraint, ForeignKey, Index, Integer, Text, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.enums import MessageRole, MessageStatus
@@ -14,8 +14,9 @@ class Message(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
 
     __tablename__ = "messages"
 
+    # Indexed together with (created_at, id) below, for scroll pagination.
     conversation_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True
+        Uuid, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False
     )
     role: Mapped[MessageRole] = mapped_column(IntEnumType(MessageRole), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
@@ -52,6 +53,8 @@ class Message(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
         CheckConstraint("token_count >= 0", name="token_count_non_negative"),
         CheckConstraint("response_time >= 0", name="response_time_non_negative"),
         CheckConstraint("attempts_count >= 1", name="attempts_count_positive"),
+        # Serves "messages of conversation X before cursor (created_at, id)".
+        Index("ix_messages_conversation_id_created_at_id", "conversation_id", "created_at", "id"),
     )
 
     def to_dict(self):
