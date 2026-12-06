@@ -28,3 +28,16 @@ class MessageStatus(IntEnum):
 
     SUCCEEDED = 1
     FAILED = 2
+
+
+class LogStatus(IntEnum):
+    """Outcome of a gateway request, stored as SMALLINT. Never renumber existing values.
+
+    TIMEOUT means the gateway's own timeout expired before the provider answered.
+    Errors coming from the provider (including its rate limiting) are FAILED,
+    and the logs.http_status column says why.
+    """
+
+    SUCCEEDED = 1
+    FAILED = 2
+    TIMEOUT = 3

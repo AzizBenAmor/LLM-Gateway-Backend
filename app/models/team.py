@@ -1,4 +1,6 @@
-from sqlalchemy import CheckConstraint, Integer, String
+from decimal import Decimal
+
+from sqlalchemy import CheckConstraint, Integer, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
@@ -12,8 +14,8 @@ class Team(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
 
     name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
 
-    # Spending budget allocated to the team.
-    budget: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Spending budget allocated to the team, in US dollars.
+    budget: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
     # Maximum number of requests the team may send per minute.
     request_limit_per_minute: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -36,7 +38,8 @@ class Team(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
         return {
             "id": str(self.id),
             "name": self.name,
-            "budget": self.budget,
+            # Sent as a string so no precision is lost to floats.
+            "budget": str(self.budget),
             "request_limit_per_minute": self.request_limit_per_minute,
             "token_per_minute": self.token_per_minute,
             "created_at": self.created_at.isoformat() if self.created_at else None,
