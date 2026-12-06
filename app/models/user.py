@@ -22,6 +22,9 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
 
     team = relationship("Team", back_populates="users")
+    conversations = relationship(
+        "Conversation", back_populates="user", cascade="all, delete-orphan", passive_deletes=True
+    )
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
