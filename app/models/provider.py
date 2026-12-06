@@ -27,6 +27,7 @@ class Provider(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
     team_providers = relationship(
         "TeamProvider", back_populates="provider", cascade="all, delete-orphan", passive_deletes=True
     )
+    messages = relationship("Message", back_populates="provider", passive_deletes=True)
 
     __table_args__ = (
         CheckConstraint(f"api_key_name ~ '{API_KEY_NAME_PATTERN}'", name="api_key_name_format"),

@@ -18,6 +18,13 @@ class Conversation(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
     title: Mapped[str] = mapped_column(String(200), nullable=False)
 
     user = relationship("User", back_populates="conversations")
+    messages = relationship(
+        "Message",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Message.created_at",
+    )
 
     def to_dict(self):
         return {
