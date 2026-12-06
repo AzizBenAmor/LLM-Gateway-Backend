@@ -24,4 +24,7 @@ def create_app(config_class=Config):
     from app.routes import register_routes
     register_routes(app)
 
+    from app.seeders import seed_cli
+    app.cli.add_command(seed_cli)
+
     return app

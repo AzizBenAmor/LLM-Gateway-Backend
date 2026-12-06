@@ -1,0 +1,26 @@
+"""Seeds the gateway-wide request limits (a single preferences row)."""
+
+from app.extensions import db
+from app.models import Preference
+
+# Maximum time a single LLM request may take, in seconds.
+TIME_LIMIT_SECONDS = 25
+
+# Maximum number of tokens we estimate a model response may use.
+MAX_COST_ESTIMATION_TOKENS = 4096
+
+
+def seed_preferences() -> list[str]:
+    """Create the preferences row, or reset it to the defaults. Safe to run repeatedly."""
+    preference = db.session.execute(db.select(Preference).limit(1)).scalar_one_or_none()
+    action = "updated" if preference else "created"
+    if preference is None:
+        preference = Preference()
+        db.session.add(preference)
+    preference.time_limit = TIME_LIMIT_SECONDS
+    preference.max_cost_estimation = MAX_COST_ESTIMATION_TOKENS
+    db.session.commit()
+    return [
+        f"preferences ({action}): time_limit={TIME_LIMIT_SECONDS}s, "
+        f"max_cost_estimation={MAX_COST_ESTIMATION_TOKENS} tokens"
+    ]

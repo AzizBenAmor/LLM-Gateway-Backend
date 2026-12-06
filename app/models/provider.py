@@ -18,6 +18,8 @@ class Provider(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
 
     __tablename__ = "providers"
 
+    # Display name, e.g. "OpenAI GPT-4o mini".
+    name: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     alias: Mapped[ModelAlias] = mapped_column(IntEnumType(ModelAlias), nullable=False, index=True)
     base_url: Mapped[str] = mapped_column(String(255), nullable=False)
 
@@ -43,6 +45,7 @@ class Provider(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
         # The resolved API key is deliberately never exposed.
         return {
             "id": str(self.id),
+            "name": self.name,
             "alias": self.alias.name.lower(),
             "base_url": self.base_url,
             "api_key_name": self.api_key_name,
