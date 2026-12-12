@@ -23,6 +23,9 @@ class Provider(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
     alias: Mapped[ModelAlias] = mapped_column(IntEnumType(ModelAlias), nullable=False, index=True)
     base_url: Mapped[str] = mapped_column(String(255), nullable=False)
 
+    # Model ID sent to the provider's API, e.g. "openai/gpt-oss-20b".
+    model: Mapped[str] = mapped_column(String(100), nullable=False)
+
     # Name of the environment variable holding the API key (the key itself is never stored).
     api_key_name: Mapped[str] = mapped_column(String(100), nullable=False)
 
@@ -48,6 +51,7 @@ class Provider(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
             "name": self.name,
             "alias": self.alias.name.lower(),
             "base_url": self.base_url,
+            "model": self.model,
             "api_key_name": self.api_key_name,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
