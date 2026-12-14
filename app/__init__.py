@@ -27,6 +27,9 @@ def create_app(config_class=Config):
     from app.validators.errors import register_validation_error_handler
     register_validation_error_handler(app)
 
+    from app.guards.errors import register_guard_error_handler
+    register_guard_error_handler(app)
+
     from app.seeders import seed_cli
     app.cli.add_command(seed_cli)
 
