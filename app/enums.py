@@ -15,14 +15,6 @@ class ProviderStatus(IntEnum):
     BROKEN = 2
 
 
-class MessageRole(IntEnum):
-    """Who wrote a message, stored as SMALLINT. Never renumber existing values."""
-
-    USER = 1
-    ASSISTANT = 2
-    SYSTEM = 3
-
-
 class MessageStatus(IntEnum):
     """Outcome of a message, stored as SMALLINT. Never renumber existing values."""
 

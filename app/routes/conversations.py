@@ -81,8 +81,8 @@ def list_messages(conversation_id: uuid.UUID):
         messages=[
             {
                 "id": str(m.id),
-                "role": m.role.name.lower(),
-                "content": m.content,
+                "input": m.input,
+                "output": m.output,
                 "provider_id": str(m.provider_id) if m.provider_id else None,
                 "status": m.status.name.lower(),
                 "created_at": m.created_at.isoformat(),
