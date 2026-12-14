@@ -1,7 +1,7 @@
 """`flask seed ...` commands that fill the database with development data.
 
     flask seed all            # everything below, in this order
-    flask seed preferences    # request limits
+    flask seed preferences    # request limits and token prices
     flask seed teams          # 4 teams, 2 users each (password: "password")
     flask seed providers      # Groq + Gemini, linked to every team (run after teams)
 
@@ -61,5 +61,5 @@ def seed_providers_command(force):
 @seed_cli.command("preferences")
 @force_option
 def seed_preferences_command(force):
-    """Seed the request limits."""
+    """Seed the request limits and token prices."""
     _run(seed_preferences, force=force)

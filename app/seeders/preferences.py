@@ -1,4 +1,6 @@
-"""Seeds the gateway-wide request limits (a single preferences row)."""
+"""Seeds the gateway-wide request limits and token prices (a single preferences row)."""
+
+from decimal import Decimal
 
 from app.extensions import db
 from app.models import Preference
@@ -8,6 +10,11 @@ TIME_LIMIT_SECONDS = 25
 
 # Maximum number of tokens we estimate a model response may use.
 MAX_COST_ESTIMATION_TOKENS = 4096
+
+# Internal prices in US dollars per million tokens. Output costs more than
+# input because the model generates it one token at a time.
+INPUT_PRICE_PER_MILLION = Decimal("2.00")
+OUTPUT_PRICE_PER_MILLION = Decimal("8.00")
 
 
 def seed_preferences() -> list[str]:
@@ -19,8 +26,11 @@ def seed_preferences() -> list[str]:
         db.session.add(preference)
     preference.time_limit = TIME_LIMIT_SECONDS
     preference.max_cost_estimation = MAX_COST_ESTIMATION_TOKENS
+    preference.input_price_per_million = INPUT_PRICE_PER_MILLION
+    preference.output_price_per_million = OUTPUT_PRICE_PER_MILLION
     db.session.commit()
     return [
         f"preferences ({action}): time_limit={TIME_LIMIT_SECONDS}s, "
-        f"max_cost_estimation={MAX_COST_ESTIMATION_TOKENS} tokens"
+        f"max_cost_estimation={MAX_COST_ESTIMATION_TOKENS} tokens, "
+        f"input=${INPUT_PRICE_PER_MILLION}/M, output=${OUTPUT_PRICE_PER_MILLION}/M"
     ]
