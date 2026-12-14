@@ -29,6 +29,9 @@ class Config:
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    # Seconds to wait when connecting to / reading from Redis. Every guarded
+    # request touches Redis, so a stuck Redis must fail fast instead of hanging.
+    REDIS_TIMEOUT = float(os.getenv("REDIS_TIMEOUT", "2"))
 
     # JWT: short-lived access tokens, longer refresh tokens, sent as
     # "Authorization: Bearer <token>". Revoked tokens are kept in Redis.

@@ -26,7 +26,16 @@ jwt = JWTManager()
 
 
 def init_redis(app: Flask) -> None:
-    app.extensions["redis"] = redis.Redis.from_url(app.config["REDIS_URL"], decode_responses=True)
+    timeout = app.config["REDIS_TIMEOUT"]
+    app.extensions["redis"] = redis.Redis.from_url(
+        app.config["REDIS_URL"],
+        decode_responses=True,
+        socket_connect_timeout=timeout,
+        socket_timeout=timeout,
+        # Ping idle pooled connections before reuse, so a Redis restart doesn't
+        # fail the first request on each stale connection.
+        health_check_interval=30,
+    )
 
 
 def get_redis() -> redis.Redis:
