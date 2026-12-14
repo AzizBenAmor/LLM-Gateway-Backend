@@ -41,3 +41,18 @@ class LogStatus(IntEnum):
     SUCCEEDED = 1
     FAILED = 2
     TIMEOUT = 3
+
+
+class ErrorSeverity(IntEnum):
+    """How serious a failed request is, stored as SMALLINT. Never renumber existing values.
+
+    Higher means more serious, so "severity >= X" queries work.
+    LOW       expected and transient: our timeout, provider rate limit (429), provider 5xx.
+    MEDIUM    provider-side setup problem: bad key (401/403), unknown model (404),
+              malformed provider response. Needs someone to fix the provider row or key.
+    CRITICAL  a bug in our own implementation, e.g. an unexpected RuntimeError.
+    """
+
+    LOW = 1
+    MEDIUM = 2
+    CRITICAL = 3

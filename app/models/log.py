@@ -17,7 +17,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.enums import LogStatus, ModelAlias
+from app.enums import ErrorSeverity, LogStatus, ModelAlias
 from app.extensions import db
 from app.models.base import UUIDPrimaryKeyMixin
 from app.models.types import IntEnumType
@@ -69,7 +69,14 @@ class Log(UUIDPrimaryKeyMixin, db.Model):
     # HTTP status returned by the provider, e.g. 429 or 500. Empty on TIMEOUT,
     # since no response arrived.
     http_status: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    # Internal detail of what went wrong; never shown to the client.
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Message the gateway sent back to the client for this request.
+    returned_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # How serious the failure is. Empty on SUCCEEDED.
+    severity: Mapped[ErrorSeverity | None] = mapped_column(
+        IntEnumType(ErrorSeverity), nullable=True, index=True
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -105,5 +112,7 @@ class Log(UUIDPrimaryKeyMixin, db.Model):
             "status": self.status.name.lower(),
             "http_status": self.http_status,
             "error_message": self.error_message,
+            "returned_message": self.returned_message,
+            "severity": self.severity.name.lower() if self.severity else None,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
