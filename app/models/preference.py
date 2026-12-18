@@ -23,6 +23,11 @@ class Preference(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
     input_price_per_million: Mapped[Decimal] = mapped_column(Numeric(10, 4), nullable=False)
     output_price_per_million: Mapped[Decimal] = mapped_column(Numeric(10, 4), nullable=False)
 
+    # Lowest team balance, in US dollars, at which requests are still accepted:
+    # the budget guard refuses a team once its budget is at or below this.
+    # Keeping it above 0 leaves room for the last requests' real cost.
+    minimum_budget: Mapped[Decimal] = mapped_column(Numeric(16, 6), nullable=False)
+
     __table_args__ = (
         CheckConstraint("time_limit > 0", name="time_limit_positive"),
         CheckConstraint("max_cost_estimation > 0", name="max_cost_estimation_positive"),
@@ -36,10 +41,12 @@ class Preference(UUIDPrimaryKeyMixin, TimestampMixin, db.Model):
         return {
             "id": str(self.id),
             "time_limit": self.time_limit,
+            # the max cost are token estimation, not the cost in money, so it is int
             "max_cost_estimation": self.max_cost_estimation,
             # Sent as strings so no precision is lost to floats.
             "input_price_per_million": str(self.input_price_per_million),
             "output_price_per_million": str(self.output_price_per_million),
+            "minimum_budget": str(self.minimum_budget),
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }

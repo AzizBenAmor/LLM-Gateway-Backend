@@ -16,6 +16,10 @@ MAX_COST_ESTIMATION_TOKENS = 4096
 INPUT_PRICE_PER_MILLION = Decimal("2.00")
 OUTPUT_PRICE_PER_MILLION = Decimal("8.00")
 
+# Teams are refused once their balance is at or below this, in US dollars.
+# One worst-case request (~50k input + 4,096 output tokens) costs about $0.13.
+MINIMUM_BUDGET = Decimal("1.00")
+
 
 def seed_preferences() -> list[str]:
     """Create the preferences row, or reset it to the defaults. Safe to run repeatedly."""
@@ -28,9 +32,11 @@ def seed_preferences() -> list[str]:
     preference.max_cost_estimation = MAX_COST_ESTIMATION_TOKENS
     preference.input_price_per_million = INPUT_PRICE_PER_MILLION
     preference.output_price_per_million = OUTPUT_PRICE_PER_MILLION
+    preference.minimum_budget = MINIMUM_BUDGET
     db.session.commit()
     return [
         f"preferences ({action}): time_limit={TIME_LIMIT_SECONDS}s, "
         f"max_cost_estimation={MAX_COST_ESTIMATION_TOKENS} tokens, "
-        f"input=${INPUT_PRICE_PER_MILLION}/M, output=${OUTPUT_PRICE_PER_MILLION}/M"
+        f"input=${INPUT_PRICE_PER_MILLION}/M, output=${OUTPUT_PRICE_PER_MILLION}/M, "
+        f"minimum_budget=${MINIMUM_BUDGET}"
     ]

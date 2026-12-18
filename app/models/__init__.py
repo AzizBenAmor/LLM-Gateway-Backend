@@ -6,6 +6,20 @@ from app.models.preference import Preference
 from app.models.provider import Provider
 from app.models.team import Team
 from app.models.team_provider import TeamProvider
+from app.models.transaction import Transaction
 from app.models.user import User
 
-__all__ = ["Conversation", "Log", "Message", "Preference", "Provider", "Team", "TeamProvider", "User"]
+# Registers the listeners that keep teams.budget in sync with logs and transactions.
+from app.models import events  # noqa: E402, F401
+
+__all__ = [
+    "Conversation",
+    "Log",
+    "Message",
+    "Preference",
+    "Provider",
+    "Team",
+    "TeamProvider",
+    "Transaction",
+    "User",
+]
