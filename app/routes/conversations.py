@@ -5,6 +5,8 @@ from flask_jwt_extended import current_user, jwt_required
 from sqlalchemy import tuple_
 
 from app.extensions import db
+from app.guards.pipeline import run_guards
+from app.guards.token_limit import settle_tokens
 from app.models import Conversation, Message
 
 conversations_bp = Blueprint("conversations", __name__)
@@ -92,3 +94,21 @@ def list_messages(conversation_id: uuid.UUID):
         has_more=has_more,
         next_before=str(page[0].id) if has_more else None,
     )
+
+
+@conversations_bp.post("/messages")
+@jwt_required()
+def send_message():
+    """Send a message to a model. Body: {"alias", "content", "conversation_id"?}.
+
+    Refused requests get their error from app/guards/errors.py or
+    app/validators/errors.py, so only requests that passed every guard get here.
+    """
+    guarded = run_guards(current_user, request.get_json(silent=True))
+
+    # TODO: provider call, saving the message, the logs row, and provider error
+    # handling. Until then, give the token reservation back so it isn't kept.
+    settle_tokens(guarded.reservation, 0)
+    return jsonify(
+        error="not_implemented", message="All guards passed; the provider call is not wired yet"
+    ), 501
